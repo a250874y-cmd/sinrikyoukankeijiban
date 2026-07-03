@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理共感掲示板 〜心に寄り添う癒やしの空間〜</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --forest-green: #2D5A27;
+            --leaf-green: #4E8752;
+            --soft-mint: #E8F0E6;
+            --calm-beige: #F7F5F0;
+            --dark-text: #2C3E2B;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: var(--calm-beige);
+            color: var(--dark-text);
+            padding-top: 70px;
+        }
+
+        /* 癒やしカラーのナビゲーション */
+        .navbar {
+            background-color: var(--forest-green) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-main {
+            background-color: var(--forest-green);
+            color: white;
+        }
+        .btn-main:hover {
+            background-color: var(--leaf-green);
+            color: white;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(45, 90, 39, 0.05);
+            background-color: #ffffff;
+        }
+
+        .room-card {
+            transition: transform 0.2s;
+            cursor: pointer;
+            border-left: 5px solid var(--leaf-green);
+        }
+        .room-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(45, 90, 39, 0.1);
+        }
+
+        .chat-bubble {
+            border-radius: 15px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background-color: var(--soft-mint);
+            position: relative;
+        }
+
+        .avatar-circle {
+            width: 45px;
+            height: 45px;
+            background-color: var(--leaf-green);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* 非表示クラス */
+        .d-none {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showPage('home')">
+                <i class="bi bi-heart-pulse-fill me-2"></i>心理共感掲示板
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('home')"><i class="bi bi-house-door"></i> ホーム</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('mypage')"><i class="bi bi-person-circle"></i> マイページ・設定</a></li>
+                    <li class="nav-item"><a class="nav-link text-warning d-none" id="logout-nav" href="#" onclick="logout()"><i class="bi bi-box-arrow-right"></i> ログアウト</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+
+        <div id="page-login" class="row justify-content-center d-none">
+            <div class="col-md-5">
+                <div class="card p-4 mt-5">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold" style="color: var(--forest-green);">ココロの隠れ家へようこそ</h3>
+                        <p class="text-muted small">匿名で話せる、聴ける。安心の共感空間</p>
+                    </div>
+                    
+                    <ul class="nav nav-pills mb-3 justify-content-center" id="pills-tab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pills-login-tab" data-bs-toggle="pill" data-bs-target="#pills-login" type="button">ログイン</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pills-register-tab" data-bs-toggle="pill" data-bs-target="#pills-register" type="button">新規登録</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="pills-tabContent">
+                        <div class="tab-pane fade show active" id="pills-login" role="tabpanel">
+                            <form id="form-login">
+                                <div class="mb-3">
+                                    <label class="form-label">ユーザーID（英数字）</label>
+                                    <input type="text" id="login-id" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">パスワード</label>
+                                    <input type="password" id="login-pass" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-main w-100">心を落ち着けてログイン</button>
+                            </form>
+                        </div>
+                        <div class="tab-pane fade" id="pills-register" role="tabpanel">
+                            <form id="form-register">
+                                <div class="mb-3">
+                                    <label class="form-label">希望ユーザーID（変更不可）</label>
+                                    <input type="text" id="reg-id" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">表示するニックネーム</label>
+                                    <input type="text" id="reg-name" class="form-control" placeholder="心に優しい名前" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">パスワード</label>
+                                    <input type="password" id="reg-pass" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">新しくお部屋を作る（登録）</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-home" class="d-none">
+            <div class="p-4 p-md-5 mb-4 rounded text-body-emphasis" style="background-color: var(--soft-mint);">
+                <div class="col-lg-8 px-0">
+                    <h1 class="display-6 fw-bold text-success" id="welcome-msg">こんにちは。</h1>
+                    <p class="lead my-3">ここでは誰もあなたを否定しません。今のモヤモヤ、つらさ、小さな幸せを、誰かと共有してみませんか？</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0"><i class="bi bi-chat-left-heart-fill text-danger"></i> 現在稼働中のトーク部屋</h4>
+                        <button class="btn btn-main btn-sm" data-bs-toggle="modal" data-bs-target="#createRoomModal">
+                            <i class="bi bi-plus-circle"></i> 新しいトーク部屋を作る
+                        </button>
+                    </div>
+
+                    <div id="room-list-container">
+                        </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card p-3 mb-4 text-center">
+                        <div class="d-flex justify-content-center mb-2">
+                            <div class="avatar-circle fs-4" id="home-avatar">心</div>
+                        </div>
+                        <h5 class="fw-bold" id="home-nickname">ゲストさん</h5>
+                        <p class="text-muted small" id="home-bio">プロフィール文がありません。</p>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="showPage('mypage')">設定を変更する</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-room" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <button class="btn btn-outline-secondary" onclick="showPage('home')">
+                    <i class="bi bi-arrow-left"></i> 一覧に戻る
+                </button>
+                <div id="room-admin-options">
+                    </div>
+            </div>
+
+            <div class="card p-4 mb-4">
+                <div class="border-bottom pb-2 mb-3">
+                    <span class="badge bg-success mb-2" id="room-detail-category">カテゴリ</span>
+                    <h2 class="fw-bold" id="room-detail-title">部屋のタイトル</h2>
+                    <p class="text-muted mb-0" id="room-detail-desc">部屋の説明文</p>
+                    <small class="text-muted" id="room-detail-owner">作成者: </small>
+                </div>
+
+                <form id="form-comment" class="mb-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">このお部屋に寄り添うメッセージを伝える</label>
+                        <textarea id="comment-text" class="form-control" rows="3" placeholder="お互いが傷つかない、優しい言葉遣いを心がけましょう..." required></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-main"><i class="bi bi-send"></i> 共感を届ける</button>
+                    </div>
+                </form>
+
+                <h5 class="fw-bold mb-3">寄せられた共感の声（<span id="comment-count">0</span>）</h5>
+                <div id="comment-list-container">
+                    </div>
+            </div>
+        </div>
+
+        <div id="page-mypage" class="d-none">
+            <h3 class="fw-bold mb-4"><i class="bi bi-person-gear"></i> マイページ ＆ ユーザー設定</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card p-4">
+                        <h5 class="fw-bold border-bottom pb-2 mb-3">プロフィールの編集</h5>
+                        <form id="form-profile">
+                            <div class="mb-3">
+                                <label class="form-label">新しいニックネーム</label>
+                                <input type="text" id="edit-name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">ひとこと（自己紹介）</label>
+                                <textarea id="edit-bio" class="form-control" rows="3" placeholder="今の心境や、好きな言葉など"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-main w-100">設定を保存する</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-4 bg-white">
+                        <h5 class="fw-bold text-danger border-bottom pb-2 mb-3">アカウント情報</h5>
+                        <p><strong>ユーザーID:</strong> <span id="info-userid"></span></p>
+                        <p class="text-muted small">※セキュリティ上、IDの変更はできません。ログアウトして別アカウントを作成することは可能です。</p>
+                        <hr>
+                        <button class="btn btn-danger w-100" onclick="logout()">ログアウトする</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="createRoomModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: var(--forest-green); color: white;">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle"></i> 新しいトーク部屋の作成</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="form-create-room">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">部屋のタイトル（悩みのテーマなど）</label>
+                            <input type="text" id="room-title" class="form-control" placeholder="例：仕事の人間関係でひどく疲れてしまいました" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">カテゴリ</label>
+                            <select id="room-category" class="form-select">
+                                <option value="人間関係">人間関係の悩み</option>
+                                <option value="仕事・学校">仕事・学校の悩み</option>
+                                <option value="ただ聴いてほしい">ただ聴いてほしい・愚痴</option>
+                                <option value="小さな幸せ">小さな幸せの共有</option>
+                                <option value="その他">その他</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">詳しい説明・今の心境</label>
+                            <textarea id="room-desc" class="form-control" rows="4" placeholder="どんなことに共感してほしいか、自由に書いてみてください..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-toggle="modal">やめる</button>
+                        <button type="submit" class="btn btn-main">このテーマで部屋を開く</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 擬似データベース（localStorageから復元するか、なければ初期化）
+        let db = JSON.parse(localStorage.getItem('psy_bbs_db')) || {
+            users: {},       // { userid: { name, pass, bio } }
+            rooms: [],       // [ { id, title, category, desc, owner, createdAt } ]
+            comments: [],    // [ { id, roomId, username, userid, text, likes: [], reports: 0, createdAt } ]
+        };
+
+        // 状態管理
+        let currentUser = JSON.parse(sessionStorage.getItem('psy_bbs_current_user')) || null;
+        let activeRoomId = null;
+
+        // 保存用関数
+        function saveDB() {
+            localStorage.setItem('psy_bbs_db', JSON.stringify(db));
+        }
+
+        // 画面切り替え制御
+        function showPage(pageName) {
+            // ログインチェック（ログインしていなければ強制的にログイン画面へ）
+            if (!currentUser) {
+                document.getElementById('page-login').classList.remove('d-none');
+                document.getElementById('page-home').classList.add('d-none');
+                document.getElementById('page-room').classList.add('d-none');
+                document.getElementById('page-mypage').classList.add('d-none');
+                document.getElementById('logout-nav').classList.add('d-none');
+                return;
+            }
+
+            // 全て隠す
+            document.getElementById('page-login').classList.add('d-none');
+            document.getElementById('page-home').classList.add('d-none');
+            document.getElementById('page-room').classList.add('d-none');
+            document.getElementById('page-mypage').classList.add('d-none');
+            document.getElementById('logout-nav').classList.remove('d-none');
+
+            // 対象だけ出す
+            if (pageName === 'home') {
+                document.getElementById('page-home').classList.remove('d-none');
+                renderRooms();
+                updateHomeProfile();
+            } else if (pageName === 'room') {
+                document.getElementById('page-room').classList.remove('d-none');
+                renderRoomDetails();
+            } else if (pageName === 'mypage') {
+                document.getElementById('page-mypage').classList.remove('d-none');
+                loadMyPageData();
+            }
+        }
+
+        // 【機能1】新規登録
+        document.getElementById('form-register').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('reg-id').value.trim();
+            const name = document.getElementById('reg-name').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+
+            if (db.users[id]) {
+                alert('このユーザーIDはすでに使われています。');
+                return;
+            }
+
+            db.users[id] = { name: name, pass: pass, bio: "よろしくお願いします。" };
+            saveDB();
+            alert('アカウントを作成しました！ログインしてください。');
+            document.getElementById('form-register').reset();
+        });
+
+        // 【機能2】ログイン
+        document.getElementById('form-login').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value.trim();
+            const pass = document.getElementById('login-pass').value;
+
+            if (db.users[id] && db.users[id].pass === pass) {
+                currentUser = { id: id, name: db.users[id].name };
+                sessionStorage.setItem('psy_bbs_current_user', JSON.stringify(currentUser));
+                alert('心を落ち着けてログインしました。');
+                document.getElementById('form-login').reset();
+                showPage('home');
+            } else {
+                alert('ユーザーIDまたはパスワードが正しくありません。');
+            }
+        });
+
+        // ログアウト
+        function logout() {
+            currentUser = null;
+            sessionStorage.removeItem('psy_bbs_current_user');
+            alert('ログアウトしました。お疲れ様でした。');
+            showPage('login');
+        }
+
+        // ホームプロフィールの更新
+        function updateHomeProfile() {
+            const uData = db.users[currentUser.id];
+            document.getElementById('welcome-msg').innerText = `お帰りなさい、${uData.name} さん。`;
+            document.getElementById('home-nickname').innerText = uData.name;
+            document.getElementById('home-avatar').innerText = uData.name.charAt(0);
+            document.getElementById('home-bio').innerText = uData.bio || "プロフィール文がありません。";
+        }
+
+        // 【機能3】トーク部屋の作成
+        document.getElementById('form-create-room').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('room-title').value.trim();
+            const category = document.getElementById('room-category').value;
+            const desc = document.getElementById('room-desc').value.trim();
+            const roomId = 'room_' + Date.now();
+
+            const newRoom = {
+                id: roomId,
+                title: title,
+                category: category,
+                desc: desc,
+                owner: currentUser.id,
+                createdAt: new Date().toLocaleString('ja-JP')
+            };
+
+            db.rooms.unshift(newRoom); // 先頭に追加
+            saveDB();
+
+            // モーダルを閉じる
+            const modalEl = document.getElementById('createRoomModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            modal.hide();
+            document.getElementById('form-create-room').reset();
+
+            renderRooms();
+            alert('新しいトーク部屋を作成しました。');
+        });
+
+        // 【機能4】トーク部屋一覧のレンダリング（加入・選択）
+        function renderRooms() {
+            const container = document.getElementById('room-list-container');
+            container.innerHTML = '';
+
+            if (db.rooms.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center py-4">現在、開かれている部屋はありません。最初の部屋を作ってみませんか？</p>';
+                return;
+            }
+
+            db.rooms.forEach(room => {
+                const commentCount = db.comments.filter(c => c.roomId === room.id).length;
+                const ownerName = db.users[room.owner] ? db.users[room.owner].name : "退会ユーザー";
+                
+                const card = document.createElement('div');
+                card.className = 'card p-3 mb-3 room-card';
+                card.onclick = () => {
+                    activeRoomId = room.id;
+                    showPage('room');
+                };
+                card.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge bg-success mb-2">${escapeHtml(room.category)}</span>
+                            <h5 class="fw-bold mb-1">${escapeHtml(room.title)}</h5>
+                            <p class="text-muted small text-truncate mb-2" style="max-width: 500px;">${escapeHtml(room.desc)}</p>
+                            <small class="text-muted">作成者: ${escapeHtml(ownerName)} | 開いた日時: ${room.createdAt}</small>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chat-dots"></i> ${commentCount}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 【機能5】トーク部屋の詳細 ＆ 管理者による削除
+        function renderRoomDetails() {
+            const room = db.rooms.find(r => r.id === activeRoomId);
+            if (!room) {
+                alert('お部屋が見つかりませんでした。');
+                showPage('home');
+                return;
+            }
+
+            const ownerName = db.users[room.owner] ? db.users[room.owner].name : "退会ユーザー";
+            document.getElementById('room-detail-category').innerText = room.category;
+            document.getElementById('room-detail-title').innerText = room.title;
+            document.getElementById('room-detail-desc').innerText = room.desc;
+            document.getElementById('room-detail-owner').innerText = `作成者ID: ${room.owner} (${ownerName}) | 開設: ${room.createdAt}`;
+
+            // 削除ボタン制御（作った人だけが消せる）
+            const adminContainer = document.getElementById('room-admin-options');
+            adminContainer.innerHTML = '';
+            if (room.owner === currentUser.id) {
+                adminContainer.innerHTML = `
+                    <button class="btn btn-outline-danger btn-sm" onclick="deleteRoom('${room.id}')">
+                        <i class="bi bi-trash"></i> このトーク部屋を解散・削除する
+                    </button>
+                `;
+            }
+
+            renderComments();
+        }
+
+        // 【機能6】トーク部屋自体の削除
+        function deleteRoom(roomId) {
+            if (confirm('この部屋と中の共感メッセージをすべて削除します。よろしいですか？')) {
+                db.rooms = db.rooms.filter(r => r.id !== roomId);
+                db.comments = db.comments.filter(c => c.roomId !== roomId); // 紐づくコメントも消す
+                saveDB();
+                alert('部屋を削除しました。');
+                showPage('home');
+            }
+        }
+
+        // 【機能7】コメントの投稿
+        document.getElementById('form-comment').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = document.getElementById('comment-text').value.trim();
+            const commentId = 'comment_' + Date.now();
+
+            const newComment = {
+                id: commentId,
+                roomId: activeRoomId,
+                userid: currentUser.id,
+                username: db.users[currentUser.id].name,
+                text: text,
+                likes: [], // いいねした人のIDを入れる配列
+                reports: 0,
+                createdAt: new Date().toLocaleString('ja-JP')
+            };
+
+            db.comments.push(newComment);
+            saveDB();
+            document.getElementById('comment-text').value = '';
+            renderComments();
+        });
+
+        // 【機能8】コメントのレンダリング ＆ 【機能9】いいね一回制限 ＆ 【機能10】通報 ＆ 【機能11】コメント個別削除
+        function renderComments() {
+            const container = document.getElementById('comment-list-container');
+            container.innerHTML = '';
+
+            const filteredComments = db.comments.filter(c => c.roomId === activeRoomId);
+            document.getElementById('comment-count').innerText = filteredComments.length;
+
+            if (filteredComments.length === 0) {
+                container.innerHTML = '<p class="text-muted small text-center py-3">まだメッセージはありません。優しい声をかけてみましょう。</p>';
+                return;
+            }
+
+            filteredComments.forEach(c => {
+                const isLiked = c.likes.includes(currentUser.id);
+                const likeBtnClass = isLiked ? 'btn-danger' : 'btn-outline-danger';
+                const currentNick = db.users[c.userid] ? db.users[c.userid].name : "退会ユーザー";
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'd-flex mb-3 align-items-start';
+                
+                let deleteBtn = '';
+                // 投稿者本人、または部屋の作成者であればコメントを削除可能
+                const currentRoom = db.rooms.find(r => r.id === activeRoomId);
+                if (c.userid === currentUser.id || (currentRoom && currentRoom.owner === currentUser.id)) {
+                    deleteBtn = `<button class="btn btn-link text-danger btn-sm p-0 ms-2" onclick="deleteComment('${c.id}')" title="削除"><i class="bi bi-trash"></i> 削除</button>`;
+                }
+
+                wrapper.innerHTML = `
+                    <div class="avatar-circle me-3 flex-shrink-0">${escapeHtml(currentNick.charAt(0))}</div>
+                    <div class="flex-grow-1">
+                        <div class="chat-bubble shadow-sm mb-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1 small text-muted">
+                                <span><strong>${escapeHtml(currentNick)}</strong> (@${escapeHtml(c.userid)})</span>
+                                <span>${c.createdAt}</span>
+                            </div>
+                            <p class="mb-0 style="white-space: pre-wrap;">${escapeHtml(c.text).replace(/\n/g, '<br>')}</p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center px-1">
+                            <div>
+                                <button class="btn ${likeBtnClass} btn-sm me-2" onclick="toggleLike('${c.id}')" ${isLiked ? 'disabled' : ''}>
+                                    <i class="bi bi-heart-fill"></i> 共感する (${c.likes.length})
+                                </button>
+                                <button class="btn btn-outline-warning btn-sm" onclick="reportComment('${c.id}')">
+                                    <i class="bi bi-exclamation-triangle"></i> 通報 (${c.reports})
+                                </button>
+                            </div>
+                            <div>
+                                ${deleteBtn}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        // いいね（共感）ボタンの一回制限
+        function toggleLike(commentId) {
+            const comment = db.comments.find(c => c.id === commentId);
+            if (comment && !comment.likes.includes(currentUser.id)) {
+                comment.likes.push(currentUser.id);
+                saveDB();
+                renderComments();
+            }
+        }
+
+        // 通報機能
+        function reportComment(commentId) {
+            const comment = db.comments.find(c => c.id === commentId);
+            if (comment) {
+                comment.reports = (comment.reports || 0) + 1;
+                saveDB();
+                alert('このメッセージを通報しました。運営が確認・対応いたします。');
+                if (comment.reports >= 5) {
+                    alert('通報が多数寄せられたため、このコメントは自動で非表示（削除）になりました。');
+                    db.comments = db.comments.filter(c => c.id !== commentId);
+                    saveDB();
+                }
+                renderComments();
+            }
+        }
+
+        // コメント単体の削除
+        function deleteComment(commentId) {
+            if (confirm('この共感メッセージを削除してもよろしいですか？')) {
+                db.comments = db.comments.filter(c => c.id !== commentId);
+                saveDB();
+                renderComments();
+            }
+        }
+
+        // 【機能12】マイページ ＆ ユーザー設定
+        function loadMyPageData() {
+            const uData = db.users[currentUser.id];
+            document.getElementById('edit-name').value = uData.name;
+            document.getElementById('edit-bio').value = uData.bio || '';
+            document.getElementById('info-userid').innerText = currentUser.id;
+        }
+
+        document.getElementById('form-profile').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newName = document.getElementById('edit-name').value.trim();
+            const newBio = document.getElementById('edit-bio').value.trim();
+
+            db.users[currentUser.id].name = newName;
+            db.users[currentUser.id].bio = newBio;
+            currentUser.name = newName; // セッション情報も同期
+
+            sessionStorage.setItem('psy_bbs_current_user', JSON.stringify(currentUser));
+            saveDB();
+            alert('プロフィール設定を更新しました。');
+            showPage('home');
+        });
+
+        // 安全対策用HTMLエスケープ
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;')
+                      .replace(/</g, '&lt;')
+                      .replace(/>/g, '&gt;')
+                      .replace(/"/g, '&quot;')
+                      .replace(/'/g, '&#039;');
+        }
+
+        // 起動時に初期実行される処理
+        window.onload = function() {
+            // 初期状態はログインチェックをしてページを出す
+            showPage('home');
+        };
+    </script>
+</body>
+</html>
